@@ -7,7 +7,7 @@ class WorkoutStorage {
     // Load workouts from localStorage
     loadWorkouts() {
         try {
-            const stored = localStorage.getItem('fittracker-workouts');
+            const stored = localStorage.getItem('yeiyer-workouts');
             return stored ? JSON.parse(stored) : [];
         } catch (error) {
             console.error('Error loading workouts:', error);
@@ -18,7 +18,7 @@ class WorkoutStorage {
     // Save workouts to localStorage
     saveWorkouts() {
         try {
-            localStorage.setItem('fittracker-workouts', JSON.stringify(this.workouts));
+            localStorage.setItem('yeiyer-workouts', JSON.stringify(this.workouts));
             return true;
         } catch (error) {
             console.error('Error saving workouts:', error);
@@ -70,7 +70,7 @@ class WorkoutStorage {
     // Clear all workouts
     clearAllWorkouts() {
         this.workouts = [];
-        localStorage.removeItem('fittracker-workouts');
+        localStorage.removeItem('yeiyer-workouts');
         return true;
     }
 

@@ -1,11 +1,11 @@
 {
-    "name": "FitTracker - Workout Recording App",
-    "short_name": "FitTracker",
-    "description": "Track your cardio and strength training workouts",
+    "name": "Yeiyer - Workout Recording App",
+    "short_name": "Yeiyer",
+    "description": "Track your cardio and strength training workouts with Yeiyer",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#667eea",
-    "theme_color": "#667eea",
+    "background_color": "#f59e0b",
+    "theme_color": "#f59e0b",
     "orientation": "portrait",
     "categories": [
         "fitness",

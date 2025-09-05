@@ -1361,7 +1361,7 @@ function exportWorkouts() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `fittracker-workouts-${new Date().toISOString().split('T')[0]}.json`;
+        a.download = `yeiyer-workouts-${new Date().toISOString().split('T')[0]}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -1507,7 +1507,7 @@ function initializeProfile() {
 
 function loadUserProfile() {
     try {
-        const savedProfile = localStorage.getItem('fittracker-profile');
+        const savedProfile = localStorage.getItem('yeiyer-profile');
         if (savedProfile) {
             userProfile = JSON.parse(savedProfile);
             
@@ -1592,7 +1592,7 @@ function saveUserProfile() {
     };
     
     try {
-        localStorage.setItem('fittracker-profile', JSON.stringify(userProfile));
+        localStorage.setItem('yeiyer-profile', JSON.stringify(userProfile));
         console.log('Profile saved to localStorage:', userProfile);
         updateBMI();
         showNotification('Profile saved successfully!', 'success');
@@ -1604,7 +1604,7 @@ function saveUserProfile() {
 
 function clearUserProfile() {
     if (confirm('Are you sure you want to clear your profile data? This cannot be undone.')) {
-        localStorage.removeItem('fittracker-profile');
+        localStorage.removeItem('yeiyer-profile');
         userProfile = {
             gender: '',
             age: '',

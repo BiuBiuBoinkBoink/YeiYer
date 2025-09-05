@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Read(/D:\\SunwayYear1\\PWA workout tracker\\css/**)"
+      "Read(/D:\\SunwayYear1\\PWA workout tracker\\css/**)",
+      "Bash(git branch:*)"
     ],
     "deny": [],
     "ask": []
