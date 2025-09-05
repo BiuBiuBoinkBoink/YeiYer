@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(/D:\\SunwayYear1\\PWA workout tracker\\css/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

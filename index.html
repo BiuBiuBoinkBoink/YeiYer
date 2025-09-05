@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTracker - Workout Recording App</title>
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FitTracker">
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <!-- Install PWA Button -->
+    <div id="install-prompt" class="install-prompt" style="display: none;">
+        <div class="install-content">
+            <p>📱 Install FitTracker for the best gym experience!</p>
+            <button id="install-button" class="install-btn">Install App</button>
+            <button id="dismiss-install" class="dismiss-btn">Maybe Later</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <h1>🏋️ FitTracker</h1>
+            <p>Your Personal Workout Recording Companion</p>
+            <div class="connection-status" id="connection-status">
+                <span class="status-dot offline"></span>
+                <span class="status-text">Offline Ready</span>
+            </div>
+        </header>
+
+        <nav class="main-nav">
+            <div class="nav-buttons">
+                <button class="nav-btn cardio active" onclick="showSection('cardio')">🏃 Cardio</button>
+                <button class="nav-btn strength" onclick="showSection('strength')">💪 Strength Training</button>
+                <button class="nav-btn history" onclick="showSection('history')">📊 Workout History</button>
+                <button class="nav-btn profile" onclick="showSection('profile')">⚙️ Profile</button>
+            </div>
+        </nav>
+
+        <!-- CARDIO SECTION -->
+        <section id="cardio" class="content-section active">
+            <h2 class="section-title">Cardio Workouts</h2>
+
+            <div class="workout-grid">
+                <div class="workout-card" onclick="startCardioWorkout('rope-jumping')">
+                    <div class="icon">🪢</div>
+                    <h3>Rope Jumping</h3>
+                    <p>High-intensity cardiovascular exercise</p>
+                </div>
+
+                <div class="workout-card" onclick="startCardioWorkout('shadow-boxing')">
+                    <div class="icon">🥊</div>
+                    <h3>Shadow Boxing</h3>
+                    <p>Boxing movements without equipment</p>
+                </div>
+
+                <div class="workout-card" onclick="startCardioWorkout('running')">
+                    <div class="icon">🏃‍♂️</div>
+                    <h3>Running</h3>
+                    <p>Classic cardiovascular exercise</p>
+                </div>
+
+                <div class="workout-card" onclick="startCardioWorkout('hiit')">
+                    <div class="icon">⚡</div>
+                    <h3>HIIT Cardio</h3>
+                    <p>High-Intensity Interval Training</p>
+                </div>
+            </div>
+
+            <div class="timer-section">
+                <h3>Cardio Timer</h3>
+                <div class="timer-display" id="cardio-timer">00:00</div>
+                <div class="timer-mode-selector" style="margin-bottom: 15px;">
+                    <label style="margin-right: 15px;">
+                        <input type="radio" name="timer-mode" value="countup" checked onchange="switchTimerMode('cardio')"> Count Up
+                    </label>
+                    <label>
+                        <input type="radio" name="timer-mode" value="countdown" onchange="switchTimerMode('cardio')"> Countdown
+                    </label>
+                </div>
+                <div class="countdown-setup" id="countdown-setup" style="display: none; margin-bottom: 15px;">
+                    <div style="display: flex; gap: 10px; align-items: center; justify-content: center;">
+                        <input type="number" id="countdown-minutes" min="0" max="59" value="5" style="width: 60px; padding: 5px; text-align: center;">
+                        <span>min</span>
+                        <input type="number" id="countdown-seconds" min="0" max="59" value="0" style="width: 60px; padding: 5px; text-align: center;">
+                        <span>sec</span>
+                        <button class="timer-btn" onclick="setCountdownTimer()" style="padding: 5px 10px; font-size: 0.9rem;">Set Timer</button>
+                    </div>
+                </div>
+                <div class="timer-controls">
+                    <button class="timer-btn" onclick="startTimer('cardio')">Start</button>
+                    <button class="timer-btn" onclick="pauseTimer('cardio')">Pause</button>
+                    <button class="timer-btn" onclick="resetTimer('cardio')">Reset</button>
+                    <button class="timer-btn" onclick="saveCardioWorkout()">Save</button>
+                </div>
+                <div id="current-cardio-workout" style="display: none;" class="current-cardio">
+                    <input type="text" id="cardio-type" placeholder="Workout type (e.g., Rope Jumping)"
+                        class="cardio-input">
+                    <textarea id="cardio-notes" placeholder="Notes (optional)" class="cardio-textarea"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- STRENGTH TRAINING SECTION -->
+        <section id="strength" class="content-section">
+            <h2 class="section-title">Strength Training</h2>
+
+            <!-- Current Workout Session -->
+            <div id="current-workout" class="current-workout" style="display: none;">
+                <h3>Current Workout Session</h3>
+                <div class="workout-summary">
+                    <div><strong>Date:</strong> <span id="workout-date"></span></div>
+                    <div><strong>Duration:</strong> <span id="workout-duration">00:00</span></div>
+                    <div><strong>Exercises:</strong> <span id="exercise-count">0</span></div>
+                </div>
+                
+                <!-- Workout Timer Controls -->
+                <div class="workout-timer-controls">
+                    <h4>Workout Timer</h4>
+                    <div class="timer-controls">
+                        <button class="timer-btn" onclick="startWorkoutTimer()">Start</button>
+                        <button class="timer-btn" onclick="pauseWorkoutTimer()">Pause</button>
+                        <button class="timer-btn" onclick="resetWorkoutTimer()">Reset</button>
+                    </div>
+                </div>
+                
+                <div id="current-exercises"></div>
+                <div class="workout-action-buttons">
+                    <button class="submit-btn" onclick="finishWorkout()">Finish Workout</button>
+                    <button class="cancel-btn" onclick="cancelWorkout()">Cancel</button>
+                </div>
+            </div>
+
+            <div class="workout-grid">
+                <div class="workout-card" onclick="selectMuscleGroup('legs')">
+                    <div class="icon">🦵</div>
+                    <h3>Leg Day</h3>
+                    <p>Lower body strength</p>
+                </div>
+
+                <div class="workout-card" onclick="selectMuscleGroup('push')">
+                    <div class="icon">💪</div>
+                    <h3>Push Day</h3>
+                    <p>Chest, shoulders, triceps</p>
+                </div>
+
+                <div class="workout-card" onclick="selectMuscleGroup('pull')">
+                    <div class="icon">🎯</div>
+                    <h3>Pull Day</h3>
+                    <p>Back and biceps</p>
+                </div>
+
+                <div class="workout-card" onclick="selectMuscleGroup('core')">
+                    <div class="icon">🎪</div>
+                    <h3>Core</h3>
+                    <p>Abdominal strength</p>
+                </div>
+            </div>
+
+            <div class="log-form" id="exercise-form">
+                <h3>Add Exercise</h3>
+                <div class="form-group">
+                    <label for="exercise">Exercise:</label>
+                    <select id="exercise">
+                        <option value="">Select an exercise</option>
+                        <optgroup label="Legs">
+                            <option value="squats">Squats</option>
+                            <option value="deadlift">Deadlift</option>
+                            <option value="lunges">Lunges</option>
+                            <option value="leg-press">Leg Press</option>
+                            <option value="calf-raises">Calf Raises</option>
+                            <option value="romanian-deadlift">Romanian Deadlift</option>
+                            <option value="bulgarian-split-squat">Bulgarian Split Squat</option>
+                        </optgroup>
+                        <optgroup label="Push (Chest/Shoulders/Triceps)">
+                            <option value="bench-press">Bench Press</option>
+                            <option value="push-ups">Push-ups</option>
+                            <option value="overhead-press">Overhead Press</option>
+                            <option value="dips">Dips</option>
+                            <option value="lateral-raises">Lateral Raises</option>
+                            <option value="tricep-extensions">Tricep Extensions</option>
+                        </optgroup>
+                        <optgroup label="Pull (Back/Biceps)">
+                            <option value="pull-ups">Pull-ups</option>
+                            <option value="rows">Rows</option>
+                            <option value="lat-pulldowns">Lat Pulldowns</option>
+                            <option value="bicep-curls">Bicep Curls</option>
+                            <option value="face-pulls">Face Pulls</option>
+                        </optgroup>
+                        <optgroup label="Core">
+                            <option value="planks">Planks</option>
+                            <option value="crunches">Crunches</option>
+                            <option value="russian-twists">Russian Twists</option>
+                            <option value="leg-raises">Leg Raises</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="sets-container">
+                    <h4>Sets</h4>
+                    <div id="sets-list">
+                        <div class="set-entry">
+                            <span class="set-number">Set 1:</span>
+                            <div class="weight-input-group">
+                                <input type="number" placeholder="Weight" id="weight-1">
+                                <span class="weight-unit">kg</span>
+                            </div>
+                            <input type="number" placeholder="Reps" id="reps-1">
+                        </div>
+                    </div>
+                    <button class="add-set-btn" onclick="addSet()">+ Add Set</button>
+                    <button class="remove-set-btn" onclick="removeSet()">- Remove Set</button>
+                </div>
+
+                <button class="submit-btn" onclick="addExerciseToWorkout()">Add Exercise</button>
+                <button class="timer-btn" onclick="startNewWorkout()" style="width: 100%; margin-top: 10px;">Start New
+                    Workout</button>
+            </div>
+        </section>
+
+        <!-- HISTORY SECTION -->
+        <section id="history" class="content-section">
+            <h2 class="section-title">Workout History</h2>
+            
+            <!-- Workout Summary -->
+            <div class="workout-summary-container">
+                <h3>Your Fitness Journey</h3>
+                <div class="summary-stats">
+                    <div class="stat-card clickable" onclick="showWorkoutView('total')">
+                        <div class="stat-icon">💪</div>
+                        <div class="stat-value" id="total-workouts">0</div>
+                        <div class="stat-label">Total Workouts</div>
+                        <div class="stat-hover">Click to view all workouts</div>
+                    </div>
+                    <div class="stat-card clickable" onclick="showWorkoutView('time')">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-value" id="total-time">0h 0m</div>
+                        <div class="stat-label">Time Trained</div>
+                        <div class="stat-hover">Click to view by duration</div>
+                    </div>
+                    <div class="stat-card clickable" onclick="showWorkoutView('calories')">
+                        <div class="stat-icon">🔥</div>
+                        <div class="stat-value" id="total-calories">0</div>
+                        <div class="stat-label">Calories Burned</div>
+                        <div class="stat-hover">Click to view by calories</div>
+                    </div>
+                    <div class="stat-card clickable" onclick="showWorkoutView('week')">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-value" id="this-week">0</div>
+                        <div class="stat-label">This Week</div>
+                        <div class="stat-hover">Click to view recent workouts</div>
+                    </div>
+                </div>
+                <div class="summary-cta">
+                    <button class="primary-cta-btn" onclick="startNewWorkoutCTA()">
+                        <span class="cta-icon">🚀</span>
+                        <span class="cta-text">Start Your Next Workout</span>
+                        <span class="cta-arrow">→</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Calendar View -->
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <button class="calendar-nav-btn" onclick="changeMonth(-1)">‹</button>
+                    <h3 id="calendar-month-year">December 2023</h3>
+                    <button class="calendar-nav-btn" onclick="changeMonth(1)">›</button>
+                </div>
+                <div class="calendar-grid">
+                    <div class="calendar-weekdays">
+                        <div class="weekday">Sun</div>
+                        <div class="weekday">Mon</div>
+                        <div class="weekday">Tue</div>
+                        <div class="weekday">Wed</div>
+                        <div class="weekday">Thu</div>
+                        <div class="weekday">Fri</div>
+                        <div class="weekday">Sat</div>
+                    </div>
+                    <div id="calendar-days" class="calendar-days">
+                        <!-- Calendar days will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Workout View -->
+            <div id="detailed-workout-view" class="detailed-view" style="display: none;">
+                <div class="view-header">
+                    <h3 id="view-title">All Workouts</h3>
+                    <button class="close-view-btn" onclick="closeDetailedView()">← Back to Overview</button>
+                </div>
+                <div id="detailed-workout-list">
+                    <!-- Filtered workouts will be populated here -->
+                </div>
+            </div>
+
+            <div class="history-controls">
+                <button class="timer-btn" onclick="exportWorkouts()">Export Data</button>
+                <button class="timer-btn" onclick="clearAllData()">Clear All</button>
+            </div>
+            <div class="workout-history">
+                <div id="workout-history-list">
+                    <!-- Workouts will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- PROFILE SECTION -->
+        <section id="profile" class="content-section">
+            <h2 class="section-title">User Profile</h2>
+            
+            <div class="profile-container">
+                <h3>Personal Information</h3>
+                <p>Enter your details for more accurate calorie calculations and personalized fitness tracking.</p>
+                
+                <form class="profile-form" onsubmit="return false;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="user-gender">Gender</label>
+                            <select id="user-gender" required>
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="user-age">Age</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="user-age" min="13" max="120" required>
+                                <span class="input-unit">years</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="user-height">Height</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="user-height" min="100" max="250" step="0.1" required>
+                                <span class="input-unit">cm</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="user-weight">Weight</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="user-weight" min="30" max="200" step="0.1" required>
+                                <span class="input-unit">kg</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="user-waist">Waist Circumference (Optional)</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="user-waist" min="50" max="200" step="0.1" placeholder="Optional">
+                                <span class="input-unit">cm</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Health Risk Assessment</label>
+                            <div id="waist-height-ratio" style="padding: 12px; background: var(--surface-color); border-radius: 8px; font-size: 0.9rem; color: var(--text-secondary);">
+                                Enter waist measurement for cardio-metabolic risk screening
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-actions">
+                        <button type="submit" class="profile-btn" onclick="saveUserProfile(); return false;">Save Profile</button>
+                        <button type="button" class="profile-btn secondary" onclick="clearUserProfile()">Clear Data</button>
+                    </div>
+                </form>
+                
+                <!-- BMI Display -->
+                <div class="bmi-section">
+                    <h4>Health Metrics</h4>
+                    <div class="bmi-display" id="bmi-value">--</div>
+                    <div class="bmi-category" id="bmi-category">Enter height & weight</div>
+                    <div class="bmi-description" id="bmi-description">Complete your profile to calculate BMI</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/timer.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
